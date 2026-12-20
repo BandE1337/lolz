@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>История блокировок · Демо</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#121716;--line:#252c2a;--sub:#a0afab;--tint:#6bddb1;--ink:#eef3f1;font:16px/1.45 "Inter","Segoe UI",Arial,sans-serif}
+body{margin:0;background:#0a0e0d;color:var(--ink);padding:clamp(22px,6vh,74px) 20px}
+main{max-width:976px;margin:auto;background:var(--base);border:1px solid #29312e;border-radius:18px;overflow:hidden;box-shadow:0 12px 45px #0002}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:background .15s,color .15s}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--tint);outline-offset:-2px;border-radius:6px}
+svg{width:1em;height:1em;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 28px 12px}
+h1,h2,h3,p{margin:0}
+h1{font-size:1.46rem;line-height:1.25;letter-spacing:-.55px;font-weight:650}
+#order{font-size:.875rem;min-height:36px;color:#b9c6c1;font-weight:500;gap:8px}
+#order svg{width:18px;height:18px}
+#order:hover{color:var(--tint)}
+nav{display:flex;gap:28px;padding:0 28px;border-bottom:1px solid #303835}
+nav button{font-weight:550;font-size:.9rem;color:var(--sub);position:relative;padding:11px 0 16px}
+nav button:hover{color:white}
+nav button[aria-pressed=true]{color:var(--tint)}
+nav button[aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;height:2px;background:var(--tint);left:0;right:0;border-radius:4px}
+.count{display:inline-grid;place-items:center;min-width:21px;height:20px;border-radius:6px;font-size:.78rem;color:#b2beba;background:#242c29}
+[aria-pressed=true] .count{color:var(--tint);background:#1b3c30}
+details+details{border-top:1px solid var(--line)}
+summary{display:grid;grid-template-columns:44px minmax(0,1fr) 212px 113px;gap:16px;align-items:center;padding:21px 28px;cursor:pointer;list-style:none;transition:background .18s}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:#181f1d}
+.active{--tone:#ff8b89;--wash:#361f20}
+.manual{--tone:#69dbad;--wash:#193329}
+.expired{--tone:#b0bdb9;--wash:#222b28}
+.emblem{border-radius:50%;background:var(--wash);width:44px;height:44px;display:grid;place-items:center;font-size:1.38rem;color:var(--tone)}
+.reason{font-size:1.02rem;line-height:1.38;font-weight:600;letter-spacing:-.15px;display:block;overflow-wrap:anywhere}
+.meta,.state{font-size:.875rem;color:var(--sub)}
+.meta{display:flex;gap:6px 15px;align-items:center;margin-top:7px;flex-wrap:wrap}
+.meta span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.meta svg{font-size:15px;color:#93a49e}
+.state{display:grid;gap:7px;justify-items:start}
+.status{color:var(--tone);font-weight:550;display:flex;gap:8px;align-items:center}
+.status:before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:currentColor}
+.action{display:flex;align-items:center;justify-content:center;gap:9px;font-size:.875rem;font-weight:600;border-radius:9px;min-height:36px;background:#23302c;color:#d4e4de}
+.action svg{width:16px;height:16px;transition:transform .18s}
+summary:hover .action{background:#30423c}
+details[open] .action{background:#1b382e;color:var(--tint)}
+details[open] .action svg{transform:rotate(180deg)}
+.log{margin:-1px 28px 20px 88px;padding:16px 21px 18px;background:#0e1312;border-radius:12px;border:1px solid #252e2b}
+h3{font-size:.925rem;font-weight:600;display:flex;align-items:center;gap:8px;color:#dce7e3}
+h3 svg{color:#90aba1;font-size:18px}
+ol{list-style:none;padding:0;margin:15px 0 0}
+li{display:grid;align-items:baseline;grid-template-columns:1fr auto;gap:4px 16px;position:relative;padding:0 0 15px 25px;font-size:.9rem}
+li:last-child{padding-bottom:0}
+li:not(:last-child):before{content:"";position:absolute;top:11px;bottom:-10px;left:8px;width:1px;background:#34443e}
+li:after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#7e948b;left:5px;top:7px;box-shadow:0 0 0 4px #0e1312}
+li:first-child:after{background:var(--tone)}
+li time{font-size:.85rem;color:var(--sub)}
+li b{font-weight:600;color:#c1d9cf}
+.change{color:var(--sub);grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.875rem}
+.change del{text-decoration-color:#94a19c}
+.change strong{font-weight:550;color:#e3eae7}
+.change svg{font-size:16px}
+.sr{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:940px){
+ summary{grid-template-columns:40px minmax(0,1fr) 200px 104px;padding:20px;gap:13px}
+ .emblem{width:40px;height:40px}
+ header{padding:20px 20px 10px}nav{padding:0 20px;gap:23px}
+ .meta{gap:5px 11px}.log{margin-left:73px;margin-right:20px}
+}
+@media(max-width:810px){
+ summary{grid-template-columns:38px minmax(0,1fr) auto;gap:10px 14px}
+ .emblem{grid-row:1/3;align-self:start;width:38px;height:38px;font-size:1.18rem}
+ .state{grid-area:2/2;display:flex;gap:4px 10px;flex-wrap:wrap}
+ .action{grid-area:1/3/3;width:108px}
+ .log{margin-left:20px}
+}
+@media(max-width:640px){
+ body{padding:0}main{border:none;border-radius:0;min-height:100dvh}
+ h1{font-size:1.22rem}header{padding:16px 16px 9px}
+ #order{width:36px;background:#222c28;border-radius:9px}#order span{display:none}
+ nav{display:grid;grid-template-columns:1fr 1fr;padding:0 16px 15px;gap:7px}
+ nav button{border-radius:8px;justify-content:space-between;background:#1c2421;padding:8px 10px;gap:4px;font-size:.875rem}
+ nav button[aria-pressed=true]{background:#1b352b}nav button[aria-pressed=true]:after{display:none}
+ [aria-pressed=true] .count{background:#275241}
+ summary{grid-template-columns:34px 1fr;gap:13px 10px;padding:18px 16px}
+ .emblem{width:34px;height:34px;grid-row:1;font-size:1.1rem}
+ .reason{font-size:1rem}
+ .meta{font-size:.815rem;gap:4px 11px}
+ .state{grid-area:2/1/3/3;padding-right:98px;display:grid;gap:3px}
+ .state span:last-child{font-size:.81rem}
+ .action{grid-area:2/2;width:95px;justify-self:end;gap:4px}
+ .log{margin:0 14px 14px;padding:14px}
+ li{grid-template-columns:1fr;gap:3px}
+ li time{grid-row:1;font-size:.8rem}li .change{font-size:.83rem}
+}
+@media(max-width:365px){nav button{font-size:.8rem;padding:8px}summary{padding:15px 12px}.state{padding-right:84px}.action{width:85px;font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+main{max-width:920px;border-radius:14px}
+header{padding:18px 24px 8px}
+h1{font-size:1.32rem;display:flex;align-items:center;gap:10px}
+h1 span{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 6px;font-size:.875rem;border-radius:7px;background:#25312e;color:#b8c8c2}
+nav{padding:0 24px;gap:26px}
+summary{padding:17px 24px;grid-template-columns:40px minmax(0,1fr) 196px 108px;gap:14px}
+.emblem{width:40px;height:40px;font-size:1.22rem}
+.reason{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:1rem}
+.edit{color:#a7d7c6;background:#20372f;border-radius:5px;font-weight:500;display:inline-flex;align-items:center;gap:5px;padding:2px 7px;font-size:.78rem}
+.meta,.state{font-size:.875rem}
+.meta{gap:4px 12px;margin-top:6px}
+.log{margin:0 24px 16px 78px;padding:16px 20px}
+footer{color:#94a59f;text-align:center;padding:16px;font-size:.81rem}
+details[open] .emblem{box-shadow:0 0 0 1px #ffffff0f}
+@media(min-width:811px) and (max-width:890px){summary{grid-template-columns:38px minmax(0,1fr) 190px 100px;padding:17px 16px;gap:11px}.meta{font-size:.8125rem;gap:5px 9px}.log{margin-left:65px;margin-right:16px}}
+@media(max-width:810px){
+ summary{grid-template-columns:38px minmax(0,1fr) auto;gap:9px 14px;padding:16px 20px}
+ .log{margin:0 20px 16px}
+}
+@media(max-width:640px){
+ main{border-radius:0;min-height:0}body{background:var(--base)}
+ header{padding:14px 14px 10px}h1{font-size:1.15rem;gap:7px}
+ nav{display:flex;justify-content:space-between;padding:0 14px;gap:4px}
+ nav button{gap:4px;background:none;padding:9px 0 13px;font-size:.84rem}
+ nav button[aria-pressed=true]{background:none}
+ nav button[aria-pressed=true]:after{display:block}
+ summary{grid-template-columns:32px 1fr;padding:16px 14px;gap:11px 10px}
+ .emblem{width:32px;height:32px;font-size:1.1rem}
+ .meta{font-size:.8rem;gap:4px 10px}
+ .log{margin:0 12px 12px;padding:14px}
+ .action{width:94px}.state{padding-right:98px}
+ .reason{gap:5px 8px}
+ footer{border-top:1px solid var(--line)}
+}
+@media(max-width:380px){nav button{font-size:.8rem}nav{padding:0 10px}nav button .count{display:none}h1{font-size:1.06rem}.action{width:82px}.state{padding-right:85px}summary{padding:14px 10px}.meta{gap:4px 8px}}
+.term{color:#c1ceca;background:#25302c;font-size:.81rem;padding:2px 7px;border-radius:5px;font-weight:500;letter-spacing:0}</style>
+</head>
+<body>
+<main>
+<header><h1>История блокировок <span id="amount"></span></h1><button type="button" id="order"></button></header>
+<nav aria-label="Фильтр по статусу"></nav>
+<section id="records" aria-label="Блокировки"></section>
+<div class="sr" role="status" id="total"></div>
+</main>
+<footer>Демо · Примеры блокировок</footer>
+<script>
+const paths={
+ topic:'<path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 3v-3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 9h9M7 13h5"/>',
+ pen:'<path d="m15 5 4 4M4 20l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15Z"/>',
+ active:'<circle cx="12" cy="12" r="9"/><path d="M5.7 5.7 18.3 18.3"/>',
+ manual:'<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 7.9-1M12 14.5v2"/>',
+ expired:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+ person:'<circle cx="12" cy="8" r="4"/><path d="M4.5 21v-1a7.5 5 0 0 1 15 0v1"/>',
+ down:'<path d="m6 9 6 6 6-6"/>',
+ newer:'<path d="M4 5h10M4 10h7M4 15h4M17 5v15m-4-4 4 4 4-4"/>',
+ older:'<path d="M4 19h10M4 14h7M4 9h4M17 20V4m-4 4 4-4 4 4"/>',
+ history:'<path d="M3 11a9 9 0 1 1 2.3 7M3 5v6h6M12 7v5l3 2"/>',
+ to:'<path d="M4 12h16m-6-6 6 6-6 6"/>'
+};
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+paths[k]+'</svg>';
+// One object per ban. A manual release is a separate event, independent of the scheduled expiry.
+const bans=[
+ {id:6,date:'17 ноя 2025',by:'North',duration:'7 дней',end:'24 ноя 2025, 04:39',topic:'1006'},
+ {id:5,date:'9 апр 2025',by:'Atlas',duration:'7 дней',end:'16 апр 2025, 11:53',topic:'1005'},
+ {id:4,date:'16 дек 2024',by:'Atlas',duration:'7 дней',end:'23 дек 2024, 15:32',topic:'1004'},
+ {id:3,date:'15 апр 2024',by:'Lumen',duration:'14 дней',end:'29 апр 2024, 21:15',topic:'1003',
+  edits:[{at:'15 апр 2024',by:'Lumen',what:'Срок продлён',from:'22 апр 2024, 21:12',to:'29 апр 2024, 21:15'}]},
+ {id:2,reason:'Не фембой',date:'8 фев 2024',by:'УНЦ',duration:'Бессрочно',topic:'1002',
+  release:{at:'10 фев 2024, 12:20',by:'Atlas',note:'Апелляция одобрена'}},
+ {id:1,date:'12 янв 2024',by:'УНЦ',duration:'3 дня',end:'15 янв 2024, 10:00',topic:'1001',
+  release:{at:'13 янв 2024, 18:43',by:'Lumen',note:'Блокировка снята после проверки'}}
+];
+for(const b of bans)b.status=b.release?'manual':'expired';
+document.querySelector('#amount').textContent=bans.length;
+const statuses={manual:'Разблокирован',expired:'Истёк срок блокировки'};
+const filters={all:'Все',manual:'Сняты вручную',expired:'Срок истёк'};
+const nav=document.querySelector('nav'),records=document.querySelector('#records'),order=document.querySelector('#order');
+let filter='all',newest=true;
+function eventRow(at,author,action,detail){
+ return '<li><span><b>'+author+'</b> · '+action+'</span><time>'+at+'</time>'+(detail?'<div class="change">'+detail+'</div>':'')+'</li>';
+}
+function historyFor(b){
+ const rows=[];
+ if(b.status==='manual')rows.push(eventRow(b.release.at,b.release.by,'Блокировка снята вручную',b.release.note));
+ if(b.status==='expired')rows.push(eventRow(b.end,'Система','Истёк срок блокировки'));
+ for(const e of [...(b.edits||[])].reverse())rows.push(eventRow(e.at,e.by,e.what,'<del>'+e.from+'</del>'+icon('to')+'<strong>'+e.to+'</strong>'));
+ const initial=b.edits?.[0]?.from||b.end;
+ const when=initial?'До '+initial:'Бессрочно';
+ rows.push(eventRow(b.date,b.by,'Выдал блокировку',(b.reason?'Причина — '+b.reason+' · ':'')+when+' · Основание — тема №'+b.topic));
+ return '<div class="log"><h3>'+icon('history')+'История изменений</h3><ol>'+rows.join('')+'</ol></div>';
+}
+function createRecord(b){
+ const item=document.createElement('details');
+ item.className=b.status;
+ item.id='ban-'+b.id;
+ const until=b.release?.at||b.end;
+ const title=b.duration==='Бессрочно'?'Бессрочная блокировка':'Блокировка на '+b.duration;
+ const changed=b.edits?.length?'<span class="edit">'+icon('pen')+'Продлена</span>':'';
+ const meta=(key,label,value)=>'<span>'+icon(key)+'<span class="sr">'+label+' </span>'+value+'</span>';
+ item.innerHTML='<summary><span class="emblem">'+icon(b.status)+'</span><span><span class="reason">'+(b.reason?b.reason+'<span class="term">'+(b.duration==='Бессрочно'?'Бессрочно':'На '+b.duration)+'</span>':title)+changed+'</span><span class="meta">'+meta('calendar','Дата блокировки',b.date)+meta('person','Модератор',b.by)+meta('topic','Основание','Тема №'+b.topic)+'</span></span>'+
+ '<span class="state"><span class="status">'+statuses[b.status]+'</span><span>'+until+'</span></span><span class="action">История'+icon('down')+'</span></summary>'+historyFor(b);
+ return item;
+}
+const entries=bans.map(b=>({ban:b,node:createRecord(b)}));
+for(const [key,name] of Object.entries(filters)){
+ const btn=document.createElement('button');
+ btn.dataset.key=key;
+ btn.innerHTML=name+' <span class="count">'+bans.filter(b=>key==='all'||b.status===key).length+'</span>';
+ btn.onclick=()=>{filter=key;render()};
+ nav.append(btn);
+}
+order.onclick=()=>{newest=!newest;render()};
+function render(){
+ for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.key===filter));
+ const sortName=newest?'Сначала новые':'Сначала старые';
+ order.title=sortName+' · Изменить порядок';
+ order.setAttribute('aria-label',order.title);
+ order.innerHTML=icon(newest?'newer':'older')+'<span>'+sortName+'</span>';
+ const matches=entries.filter(e=>filter==='all'||e.ban.status===filter);
+ if(!newest)matches.reverse();
+ records.replaceChildren(...matches.map(e=>e.node));
+ document.querySelector('#total').textContent=filters[filter]+'. Записей '+matches.length+'. '+sortName;
+}
+render();
+function showLinkedRecord(){
+ const selected=entries.find(e=>'#'+e.node.id===location.hash);
+ if(!selected)return;
+ if(filter!=='all'){filter='all';render()}
+ selected.node.open=true;
+ selected.node.scrollIntoView({block:'center'});
+}
+window.addEventListener('hashchange',showLinkedRecord);
+showLinkedRecord();
+</script>
+</body>
+</html>
